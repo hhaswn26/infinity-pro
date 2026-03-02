@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Infinity Pro | Elite Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #ffcf33;
+            --gold-glow: rgba(255, 207, 51, 0.4);
+            --bg: #010206;
+            --card: rgba(15, 20, 30, 0.95);
+            --green: #00ffa3;
+            --vip5-color: #ff3366;
+        }
+
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; transition: 0.3s; }
+        body { background: var(--bg); color: #fff; margin: 0; padding: 0; overflow-x: hidden; }
+
+        /* Header */
+        .header { background: rgba(10, 15, 25, 0.98); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); position: sticky; top: 0; z-index: 1000; }
+        .balance-box { border: 1px solid var(--green); padding: 5px 15px; border-radius: 12px; color: var(--green); font-weight: 900; background: rgba(0, 255, 163, 0.05); font-size: 1.1rem; }
+
+        /* Hero Radar */
+        .vip-hero { position: relative; height: 160px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 10px; }
+        .radar { width: 120px; height: 120px; border-radius: 50%; border: 2px solid var(--gold-glow); position: relative; }
+        .radar::after { content: ''; position: absolute; width: 100%; height: 100%; top: 0; left: 0; background: conic-gradient(from 0deg, transparent, var(--gold)); border-radius: 50%; animation: rotateRadar 2.5s linear infinite; opacity: 0.4; }
+        @keyframes rotateRadar { 100% { transform: rotate(360deg); } }
+
+        /* Containers & Cards */
+        .container { padding: 15px; padding-bottom: 120px; max-width: 500px; margin: auto; }
+        .vip-card { background: var(--card); border-radius: 20px; padding: 20px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
+        .vip-card.v5 { border: 1px solid var(--vip5-color); box-shadow: 0 0 15px rgba(255, 51, 102, 0.2); }
+        
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 15px; }
+        
+        input { width: 100%; padding: 16px; border-radius: 12px; border: 1px solid #222; background: #000; color: #fff; margin-bottom: 12px; text-align: center; font-size: 1rem; }
+        .btn { width: 100%; padding: 16px; border-radius: 12px; border: none; font-weight: 900; background: linear-gradient(to right, #ffcf33, #b8860b); color: #000; cursor: pointer; font-size: 1rem; }
+        .btn:active { transform: scale(0.96); }
+        .btn-v5 { background: linear-gradient(to right, #ff3366, #990033); color: #fff; }
+
+        /* Navigation */
+        .nav-bar { position: fixed; bottom: 0; width: 100%; background: #0a0c10; display: flex; justify-content: space-around; padding: 12px 5px; border-top: 1px solid #1a1a1a; z-index: 2000; }
+        .nav-item { color: #555; font-size: 0.75rem; text-align: center; cursor: pointer; flex: 1; }
+        .nav-item.active { color: var(--gold); }
+        .nav-item b { font-size: 1.4rem; display: block; margin-bottom: 2px; }
+
+        /* Modals */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 5000; align-items: center; justify-content: center; padding: 20px; }
+        .modal-content { background: #111; padding: 30px; border-radius: 25px; width: 100%; max-width: 350px; text-align: center; border: 1px solid var(--gold); }
+    </style>
+</head>
+<body>
+
+<div id="auth-screen" style="height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;">
+    <div style="background:var(--card); padding:40px 25px; border-radius:35px; width:100%; max-width:380px; text-align:center; border:1px solid var(--gold-glow);">
+        <h1 style="color:var(--gold); margin:0; font-size:2rem;">INFINITY PRO</h1>
+        <p style="opacity:0.4; font-size:0.8rem; margin-bottom:30px;">نظام استثمار النخبة | 30% أرباح</p>
+        <input type="text" id="username" placeholder="اسم المستخدم (إنجليزي)">
+        <input type="password" id="password" placeholder="كلمة المرور">
+        <button class="btn" onclick="handleAuth()">دخول آمن للمنصة</button>
+    </div>
+</div>
+
+<div id="main-app" style="display: none;">
+    <div class="header">
+        <div id="u-display" style="font-weight:900; color:var(--gold); font-size:1.1rem;">@USER</div>
+        <div class="balance-box">$<span id="balance">0.00</span></div>
+    </div>
+
+    <div id="sec-vips" class="container">
+        <div class="vip-hero">
+            <div class="radar"></div>
+            <div style="position:absolute; bottom:5px; font-size:0.7rem; color:var(--gold); font-weight:900; letter-spacing:1px;">SCANNING OPPORTUNITIES...</div>
+        </div>
+        <div id="vip-list"></div>
+    </div>
+
+    <div id="sec-tasks" class="container" style="display:none;">
+        <h2 style="text-align:center; color:var(--gold); margin-bottom:20px;">مركز العمليات اليومية</h2>
+        <div id="tasks-list"></div>
+    </div>
+
+    <div id="sec-team" class="container" style="display:none;">
+        <div class="vip-card" style="display:block; text-align:center; border: 1px dashed var(--gold);">
+            <h3 style="color:var(--gold); margin:0;">رابط الإحالة الخاص بك</h3>
+            <p style="font-size:0.8rem; opacity:0.6; margin:10px 0;">اربح 10% عمولة فورية عن كل إيداع لفريقك</p>
+            <code id="ref-link" style="background:#000; padding:12px; color:var(--green); display:block; margin:15px 0; border-radius:10px; word-break: break-all; font-size:0.8rem; border:1px solid #222;">---</code>
+            <button class="btn" style="width: auto; padding: 10px 30px;" onclick="copyRef()">نسخ الرابط</button>
+        </div>
+        <div class="stats-grid">
+            <div class="vip-card" style="display:block; text-align:center; padding:15px;">
+                <small style="opacity:0.5; font-size:0.7rem;">أعضاء الفريق</small>
+                <h2 id="team-count" style="margin:5px 0; color:var(--gold)">0</h2>
+            </div>
+            <div class="vip-card" style="display:block; text-align:center; padding:15px;">
+                <small style="opacity:0.5; font-size:0.7rem;">أرباح الإحالة</small>
+                <h2 id="team-earn" style="margin:5px 0; color:var(--green)">$0.00</h2>
+            </div>
+        </div>
+    </div>
+
+    <div id="sec-withdraw" class="container" style="display:none;">
+        <div class="vip-card" style="display:block; text-align:center;">
+            <h3>سحب فوري للأرباح</h3>
+            <p style="color:#ff4444; font-size:0.75rem; margin-bottom:15px;">الحد الأدنى للسحب 6 USDT</p>
+            <input type="text" id="draw-addr" placeholder="عنوان محفظة USDT (TRC-20)">
+            <input type="number" id="draw-amt" placeholder="المبلغ">
+            <button class="btn" onclick="requestWithdraw()">تأكيد طلب السحب</button>
+        </div>
+    </div>
+
+    <div id="sec-dep" class="container" style="display:none;">
+        <div class="vip-card" style="display:block; text-align:center;">
+            <h3>شحن الرصيد آلياً</h3>
+            <p style="font-size:0.8rem; opacity:0.6;">قم بتحويل المبلغ للعنوان التالي:</p>
+            <code style="background:#000; padding:12px; color:var(--gold); display:block; margin:10px 0; border-radius:10px; font-size:0.8rem; border:1px solid #333;">THFrBhdhN9jrBpkF5sKa7r4pgFiF75Vd1E</code>
+            <input type="number" id="dep-amt" placeholder="أدخل المبلغ المودع ($)">
+            <button class="btn" id="dep-btn" onclick="startDepCountdown()">تأكيد الإرسال</button>
+            <div id="timer-disp" style="display:none; font-size:2.8rem; color:var(--gold); margin:15px 0; font-weight:900;">02:00</div>
+            <p id="wait-txt" style="display:none; color:var(--green); font-size:0.8rem;">جاري مراجعة الشبكة... لا تغلق الصفحة</p>
+        </div>
+    </div>
+
+    <nav class="nav-bar">
+        <div class="nav-item active" onclick="showSec('sec-vips', this)"><b>🏠</b>الباقات</div>
+        <div class="nav-item" onclick="showSec('sec-tasks', this)"><b>⚙️</b>المهام</div>
+        <div class="nav-item" onclick="showSec('sec-team', this)"><b>👥</b>الفريق</div>
+        <div class="nav-item" onclick="showSec('sec-withdraw', this)"><b>💰</b>سحب</div>
+        <div class="nav-item" onclick="showSec('sec-dep', this)"><b>💳</b>شحن</div>
+    </nav>
+</div>
+
+<div id="vip-modal" class="modal">
+    <div class="modal-content">
+        <h2 id="m-title" style="color:var(--gold)">VIP</h2>
+        <div id="m-info" style="margin-bottom:25px; line-height:1.8;"></div>
+        <button class="btn" id="m-buy-btn">تفعيل الباقة الآن</button>
+        <button onclick="closeModal()" style="background:none; border:none; color:#777; margin-top:20px; cursor:pointer;">إغلاق</button>
+    </div>
+</div>
+
+<script>
+    // --- الإعدادات الفنية ---
+    const CONFIG = {
+        db: "https://vipmony-9c5f5-default-rtdb.europe-west1.firebasedatabase.app",
+        token: "8754986674:AAErVSBSnx7IcgjZ31gK7GAw49pSCvFhkgk",
+        chatId: "7605490447"
+    };
+
+    // باقات الربح (30% يومياً)
+    const VIP_DATA = [
+        {lv:1, cost:10, prf:3, days:10},
+        {lv:2, cost:50, prf:15, days:10},
+        {lv:3, cost:150, prf:45, days:10},
+        {lv:4, cost:400, prf:120, days:10},
+        {lv:5, cost:1000, prf:300, days:10}
+    ];
+
+    let user = JSON.parse(localStorage.getItem('infinity_pro_v3')) || null;
+    const refBy = new URLSearchParams(window.location.search).get('ref');
+
+    window.onload = () => { if(user) startApp(); };
+
+    // --- نظام الدخول ---
+    async function handleAuth() {
+        const n = document.getElementById('username').value.trim().toLowerCase();
+        const p = document.getElementById('password').value.trim();
+        if(!n || p.length < 5) return alert("يرجى إدخال يوزر صحيح وباسورد 5 أحرف+");
+
+        const res = await fetch(`${CONFIG.db}/users/${n}.json`);
+        const existing = await res.json();
+
+        if(existing) {
+            if(existing.pass !== p) return alert("كلمة المرور غير صحيحة");
+            user = existing;
+        } else {
+            user = { 
+                name: n, pass: p, balance: 0, vip: 0, lastTask: 0, 
+                referredBy: refBy || "none", teamSize: 0, teamEarnings: 0 
+            };
+            if(refBy) await incrementTeamCount(refBy);
+        }
+        saveUser();
+        startApp();
+    }
+
+    async function incrementTeamCount(bossName) {
+        const res = await fetch(`${CONFIG.db}/users/${bossName}.json`);
+        const bossData = await res.json();
+        if(bossData) {
+            fetch(`${CONFIG.db}/users/${bossName}.json`, { 
+                method:'PATCH', 
+                body: JSON.stringify({ teamSize: (bossData.teamSize || 0) + 1 }) 
+            });
+        }
+    }
+
+    function saveUser() {
+        localStorage.setItem('infinity_pro_v3', JSON.stringify(user));
+        fetch(`${CONFIG.db}/users/${user.name}.json`, { method:'PATCH', body: JSON.stringify(user) });
+    }
+
+    function startApp() {
+        document.getElementById('auth-screen').style.display = 'none';
+        document.getElementById('main-app').style.display = 'block';
+        document.getElementById('u-display').innerText = "@" + user.name.toUpperCase();
+        setInterval(sync, 5000);
+        sync();
+    }
+
+    async function sync() {
+        const res = await fetch(`${CONFIG.db}/users/${user.name}.json`);
+        const data = await res.json();
+        if(data) {
+            user = data;
+            document.getElementById('balance').innerText = user.balance.toFixed(2);
+            renderVips();
+            renderTasks();
+            renderTeam();
+        }
+    }
+
+    // --- الإحالة ---
+    function renderTeam() {
+        const link = window.location.href.split('?')[0] + "?ref=" + user.name;
+        document.getElementById('ref-link').innerText = link;
+        document.getElementById('team-count').innerText = user.teamSize || 0;
+        document.getElementById('team-earn').innerText = `$${(user.teamEarnings || 0).toFixed(2)}`;
+    }
+
+    function copyRef() {
+        navigator.clipboard.writeText(document.getElementById('ref-link').innerText);
+        alert("تم نسخ الرابط بنجاح!");
+    }
+
+    // --- الباقات ---
+    function renderVips() {
+        const list = document.getElementById('vip-list');
+        list.innerHTML = VIP_DATA.map(v => `
+            <div class="vip-card ${v.lv==5?'v5':''}" onclick="openVipModal(${v.lv}, ${v.cost}, ${v.prf}, ${v.days})">
+                <div class="vip-info">
+                    <h3 style="margin:0; font-size:1.2rem;">VIP ${v.lv} ${v.lv==5?'💎':''}</h3>
+                    <p style="margin:3px 0; font-size:0.75rem; opacity:0.6;">العائد: $${v.prf} يومياً (30%)</p>
+                </div>
+                <div style="color:${v.lv==5?'var(--vip5-color)':'var(--gold)'}; font-size:1.5rem; font-weight:900;">$${v.cost}</div>
+            </div>
+        `).join('');
+    }
+
+    function openVipModal(lv, cost, prf, days) {
+        document.getElementById('m-title').innerText = "تفعيل باقة VIP " + lv;
+        document.getElementById('m-info').innerHTML = `تكلفة الباقة: <b>$${cost}</b><br>الربح اليومي: <b>$${prf}</b><br>الربح الإجمالي: <b>$${prf * days}</b>`;
+        const b = document.getElementById('m-buy-btn');
+        b.onclick = () => buyVip(lv, cost);
+        lv==5 ? b.classList.add('btn-v5') : b.classList.remove('btn-v5');
+        document.getElementById('vip-modal').style.display = 'flex';
+    }
+
+    function closeModal() { document.getElementById('vip-modal').style.display = 'none'; }
+
+    async function buyVip(l, c) {
+        if(user.balance < c) return alert("عذراً، رصيدك غير كافٍ لهذا العقد.");
+        if(confirm(`هل تود تأكيد تفعيل VIP ${l}؟`)) {
+            await fetch(`${CONFIG.db}/users/${user.name}.json`, { 
+                method:'PATCH', 
+                body: JSON.stringify({balance: user.balance - c, vip: l}) 
+            });
+            alert("مبروك! تم تفعيل الباقة بنجاح.");
+            closeModal();
+        }
+    }
+
+    // --- نظام الشحن الاحترافي مع الإشعارات ---
+    async function startDepCountdown() {
+        const amt = parseFloat(document.getElementById('dep-amt').value);
+        if(!amt || amt <= 0) return alert("أدخل مبلغ الإيداع");
+
+        if(confirm(`هل أرسلت $${amt} للعنوان الموضح؟`)) {
+            const btn = document.getElementById('dep-btn');
+            const timer = document.getElementById('timer-disp');
+            btn.style.display = 'none';
+            timer.style.display = 'block';
+            document.getElementById('wait-txt').style.display = 'block';
+
+            // إشعار البدء (احترافي)
+            const msg1 = `🔔 *إخطار إيداع قيد التنفيذ*\n━━━━━━━━━━━━━━\n👤 *المستخدم:* \`${user.name}\` \n💰 *المبلغ المودع:* \`$${amt}\` \n⏳ *الحالة:* جاري الانتظار (120 ثانية)...`;
+            fetch(`https://api.telegram.org/bot${CONFIG.token}/sendMessage?chat_id=${CONFIG.chatId}&text=${encodeURIComponent(msg1)}&parse_mode=Markdown`);
+
+            let s = 120;
+            const iv = setInterval(async () => {
+                timer.innerText = `0${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`;
+                if(s-- <= 0) {
+                    clearInterval(iv);
+                    
+                    // تحديث الرصيد
+                    const nb = (user.balance || 0) + amt;
+                    await fetch(`${CONFIG.db}/users/${user.name}.json`, { method:'PATCH', body: JSON.stringify({balance: nb}) });
+
+                    // دفع العمولة
+                    let commLog = "لا يوجد";
+                    if(user.referredBy && user.referredBy !== "none") {
+                        const comm = amt * 0.10;
+                        const r = await fetch(`${CONFIG.db}/users/${user.referredBy}.json`);
+                        const boss = await r.json();
+                        if(boss) {
+                            await fetch(`${CONFIG.db}/users/${user.referredBy}.json`, { 
+                                method:'PATCH', 
+                                body: JSON.stringify({ balance: (boss.balance || 0) + comm, teamEarnings: (boss.teamEarnings || 0) + comm }) 
+                            });
+                            commLog = `تم دفع $${comm} لـ ${user.referredBy}`;
+                        }
+                    }
+
+                    // إشعار النجاح (احترافي)
+                    const msg2 = `✅ *تم اكتمال الإيداع بنجاح*\n━━━━━━━━━━━━━━\n👤 *المستخدم:* \`${user.name}\` \n💵 *المبلغ المضاف:* \`$${amt}\` \n👥 *الإحالة:* \`${commLog}\` \n📈 *الرصيد الكلي:* \`$${nb}\``;
+                    fetch(`https://api.telegram.org/bot${CONFIG.token}/sendMessage?chat_id=${CONFIG.chatId}&text=${encodeURIComponent(msg2)}&parse_mode=Markdown`);
+
+                    alert("تم تأكيد الإيداع! رصيدك الآن جاهز للاستثمار.");
+                    location.reload();
+                }
+            }, 1000);
+        }
+    }
+
+    // --- المهام ---
+    function renderTasks() {
+        const cont = document.getElementById('tasks-list');
+        if(user.vip == 0) return cont.innerHTML = "<p style='text-align:center; opacity:0.3; margin-top:50px;'>اشترك في باقة للحصول على مهام</p>";
+        
+        const v = VIP_DATA.find(x => x.lv == user.vip);
+        const diff = (user.lastTask || 0) + 86400000 - Date.now();
+
+        if(diff > 0) {
+            cont.innerHTML = `<div class="vip-card" style="justify-content:center; color:var(--gold);">المهمة القادمة بعد ${Math.floor(diff/3600000)} ساعة</div>`;
+        } else {
+            cont.innerHTML = `
+                <div class="vip-card">
+                    <span>تعدين الأرباح اليومي - VIP ${user.vip}</span>
+                    <button class="btn" style="width:100px; padding:10px" onclick="doTask(${v.prf})">بدء الآن</button>
+                </div>`;
+        }
+    }
+
+    async function doTask(p) {
+        await fetch(`${CONFIG.db}/users/${user.name}.json`, { 
+            method:'PATCH', 
+            body: JSON.stringify({balance: user.balance + p, lastTask: Date.now()}) 
+        });
+        alert("عملية ناجحة! تم إضافة $" + p + " إلى حسابك.");
+    }
+
+    // --- السحب ---
+    async function requestWithdraw() {
+        const addr = document.getElementById('draw-addr').value;
+        const amt = parseFloat(document.getElementById('draw-amt').value);
+        if(amt < 6 || user.balance < amt) return alert("بيانات السحب غير صحيحة أو رصيد غير كافٍ");
+
+        if(confirm(`تأكيد سحب $${amt}؟`)) {
+            await fetch(`${CONFIG.db}/users/${user.name}.json`, { 
+                method:'PATCH', 
+                body: JSON.stringify({balance: user.balance - amt}) 
+            });
+            const msg = `📤 *طلب سحب جديد*\n━━━━━━━━━━━━━━\n👤 *المستخدم:* \`${user.name}\` \n💰 *المبلغ:* \`$${amt}\` \n🔗 *المحفظة:* \`${addr}\``;
+            fetch(`https://api.telegram.org/bot${CONFIG.token}/sendMessage?chat_id=${CONFIG.chatId}&text=${encodeURIComponent(msg)}&parse_mode=Markdown`);
+            alert("تم إرسال طلب السحب للإدارة.");
+        }
+    }
+
+    // --- التنقل ---
+    function showSec(id, el) {
+        document.querySelectorAll('.container').forEach(s => s.style.display = 'none');
+        document.getElementById(id).style.display = 'block';
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        el.classList.add('active');
+    }
+</script>
+
+</body>
+</html>
